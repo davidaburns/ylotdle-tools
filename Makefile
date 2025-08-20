@@ -28,7 +28,7 @@ build: ## Build Application
 .PHONY: run
 run: ## Run Application
 	make build && \
-	./dist/$(APP_NAME)
+	./dist/$(APP_NAME) --path ./dist/
 
 .PHONY: clean
 clean: ## Remove Docker images
