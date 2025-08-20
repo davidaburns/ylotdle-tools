@@ -1,3 +1,5 @@
+export MAKEFLAGS+=--no-print-directory
+
 APP_NAME := ylotdle-tools
 APP_IMPORT := github.com/davidaburns/$(APP_NAME)
 BUILD_VERSION := $(shell git describe --tags --abbrev=0)
@@ -20,15 +22,15 @@ help: ## Show this help message
 .PHONY: build
 build: ## Build Application
 	@echo "$(YELLOW)Building...$(NC)"
-	go build \
+	@go build \
 		-ldflags="-w -s -X $(APP_IMPORT)/build.name=$(APP_NAME) -X $(APP_IMPORT)/build.version=$(BUILD_VERSION) -X $(APP_IMPORT)/build.buildNumber=$(BUILD_NUMBER) -X $(APP_IMPORT)/build.buildCommit=$(BUILD_COMMIT)" \
 		-o ./dist/$(APP_NAME) ./cmd/$(APP_NAME)
 	@echo "$(GREEN)Build complete!$(NC)"
 
 .PHONY: run
 run: ## Run Application
-	make build && \
-	./dist/$(APP_NAME) --path ./dist/
+	@make build && \
+	./dist/$(APP_NAME) --path ./dist/ --out ./dist/
 
 .PHONY: clean
 clean: ## Remove Docker images
