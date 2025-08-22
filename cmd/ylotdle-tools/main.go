@@ -1,35 +1,32 @@
 package main
 
 import (
-	"fmt"
 	"log"
-	"os"
 
 	"github.com/davidaburns/ylotdle-tools/build"
-	"github.com/davidaburns/ylotdle-tools/internal/cli"
-	"github.com/davidaburns/ylotdle-tools/internal/formats"
+	"github.com/davidaburns/ylotdle-tools/internal/formats/bin"
 )
 
 const TOC_FILENAME string = "YGO_2020.toc"
 const DAT_FILENAME string = "YGO_2020.dat"
 
 func main() {
-	args := cli.ParseCliArguments()
+	//args := cli.ParseCliArguments()
 	build := build.NewBuildInfo()
 	log.Print(build.String())
 
-	tocReader, err := formats.NewTOCReader(fmt.Sprintf("%s/%s", args.Path, TOC_FILENAME))
-	if err != nil {
-		log.Fatalf("Error opening TOC reader: %v", err)
-		os.Exit(1)
-	}
-	defer tocReader.Close()
+	// tocReader, err := formats.NewTOCReader(fmt.Sprintf("%s/%s", args.Path, TOC_FILENAME))
+	// if err != nil {
+	// 	log.Fatalf("Error opening TOC reader: %v", err)
+	// 	os.Exit(1)
+	// }
+	// defer tocReader.Close()
 
-	datReader, err := formats.NewDATReader(fmt.Sprintf("%s/%s", args.Path, DAT_FILENAME), args.OutputPath)
-	if err != nil {
-		log.Fatalf("Error opening DAT reader: %v", err)
-	}
-	defer datReader.Close()
+	// datReader, err := formats.NewDATReader(fmt.Sprintf("%s/%s", args.Path, DAT_FILENAME), args.OutputPath)
+	// if err != nil {
+	// 	log.Fatalf("Error opening DAT reader: %v", err)
+	// }
+	// defer datReader.Close()
 
 	// entries, err := tocReader.Parse()
 	// if err != nil {
@@ -69,23 +66,32 @@ func main() {
 	// 	log.Printf("Name: %v (Source: %+v, Offset: %+v)", item.Name, item.Source, item.Offset)
 	// }
 
-	bndReader, err := formats.NewBndReader("./dist/output/strings/Strings_STEAM_E.BND")
+	// bndReader, err := formats.NewBndReader("./dist/output/strings/Strings_STEAM_E.BND")
+	// if err != nil {
+	// 	log.Fatalf("Failed to read BDN file: %v", err)
+	// 	os.Exit(1)
+	// }
+	// defer bndReader.Close()
+
+	// data, err := bndReader.Parse()
+	// if err != nil {
+	// 	log.Fatalf("Failed to parse BDN file: %v", err)
+	// 	os.Exit(1)
+	// }
+
+	// for _, str := range data.Strings {
+	// 	log.Println(str)
+	// }
+
+	// log.Printf("BND Strings Count: %v", data.Count)
+	// log.Printf("BND len(Strings) Count: %v", len(data.Strings))
+
+	kana, err := bin.ReadCardKanaBin("./dist/output/bin/CARD_Kana1_E.bin")
 	if err != nil {
-		log.Fatalf("Failed to read BDN file: %v", err)
-		os.Exit(1)
-	}
-	defer bndReader.Close()
-
-	data, err := bndReader.Parse()
-	if err != nil {
-		log.Fatalf("Failed to parse BDN file: %v", err)
-		os.Exit(1)
+		log.Fatalf("Failed to read CARD_Kana bin data: %v", err)
 	}
 
-	for _, str := range data.Strings {
-		log.Println(str)
+	for _, kanaStr := range kana.Kana {
+		log.Println(kanaStr)
 	}
-
-	log.Printf("BND Strings Count: %v", data.Count)
-	log.Printf("BND len(Strings) Count: %v", len(data.Strings))
 }
