@@ -24,7 +24,6 @@ func NewDATReader(path string, outputPath string) (*DATReader, error) {
 	}
 
 	log.Printf("DAT File: %s: Size=%d", info.Name(), info.Size())
-
 	return &DATReader{
 		outputPath: fmt.Sprintf("%s/output/", outputPath),
 		file: file,
