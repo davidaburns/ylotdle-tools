@@ -10,59 +10,54 @@ import (
 	"golang.org/x/text/encoding/unicode"
 )
 
-type BndReader struct {
-	file *os.File
-	fileInfo os.FileInfo
-}
-
 type BndData struct {
 	Count uint32
 	Strings []string
 }
 
-func NewBndReader(path string) (*BndReader, error) {
+func ReadBnd(path string) (*BndData, error) {
 	file, err := os.Open(path)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open BND file: %v", err)
 	}
+	defer file.Close()
 
 	info, err := file.Stat()
 	if err != nil {
 		return nil, fmt.Errorf("failed to obtain BND file stats: %v", err)
 	}
 
-	return &BndReader{
-		file: file,
-		fileInfo: info,
-	}, nil
-}
-
-func (r *BndReader) Parse() (*BndData, error) {
-	data := &BndData{Strings: make([]string, 0)}
-	if err := binary.Read(r.file, binary.BigEndian, &data.Count); err != nil {
+	var count uint32
+	if err := binary.Read(file, binary.BigEndian, &count); err != nil {
 		return nil, fmt.Errorf("failed to parse BND string count: %v", err)
 	}
 
-	offsets, err := r.parseStringOffsets()
+	offsets, err := parseStringOffsets(file, info)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse BND offsets: %v", err)
 	}
 
-	strings, err := r.parseStrings(offsets)
+	strings, err := parseStrings(file, offsets)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse BND strings: %v", err)
 	}
+
+	if uint32(len(strings)) != count {
+		return nil, fmt.Errorf("parsed BND strings does not match file expected count")
+	}
 	
-	data.Strings = strings
-	return data, nil
+	return &BndData{
+		Strings: strings,
+	}, nil
 }
 
-func (r *BndReader) parseStringOffsets() ([]uint32, error) {
+
+func parseStringOffsets(file *os.File, info os.FileInfo) ([]uint32, error) {
 	var offsets []uint32
 	var breakout uint32
 	for {
 		var offset uint32
-		if err := binary.Read(r.file, binary.BigEndian, &offset); err != nil {
+		if err := binary.Read(file, binary.BigEndian, &offset); err != nil {
 			if err == io.EOF {
 				break
 			}
@@ -75,17 +70,17 @@ func (r *BndReader) parseStringOffsets() ([]uint32, error) {
 		}
 
 		offsets = append(offsets, offset)
-		currentPos, _ := r.file.Seek(0, io.SeekCurrent)
+		currentPos, _ := file.Seek(0, io.SeekCurrent)
 		if uint32(currentPos) >= breakout {
 			break
 		}
  	}
 	
-	offsets = append(offsets, uint32(r.fileInfo.Size()))
+	offsets = append(offsets, uint32(info.Size()))
 	return offsets, nil
 }
 
-func (r *BndReader) parseStrings(offsets []uint32) ([]string, error) {
+func parseStrings(file *os.File, offsets []uint32) ([]string, error) {
 	strs := make([]string, 0, len(offsets))
 	decoder := unicode.UTF16(unicode.BigEndian, unicode.IgnoreBOM).NewDecoder()
 
@@ -94,12 +89,12 @@ func (r *BndReader) parseStrings(offsets []uint32) ([]string, error) {
 		next := offsets[i+1]
 		length := next - start
 
-		if _, err := r.file.Seek(int64(start), io.SeekStart); err != nil {
+		if _, err := file.Seek(int64(start), io.SeekStart); err != nil {
 			return nil, fmt.Errorf("failed to seek to BND offset: %v", int64(start))
 		}
 
 		bytes := make([]byte, length)
-		if _, err := r.file.Read(bytes); err != nil {
+		if _, err := file.Read(bytes); err != nil {
 			return nil, fmt.Errorf("failed to read BND string bytes: %v", err)
 		}
 
@@ -113,13 +108,4 @@ func (r *BndReader) parseStrings(offsets []uint32) ([]string, error) {
 	}
 
 	return strs, nil
-}
-
-
-func (r *BndReader) Close() error {
-	if r.file != nil {
-		return r.file.Close()
-	}
-
-	return nil
 }
