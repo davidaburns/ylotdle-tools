@@ -5,15 +5,17 @@ import (
 	"fmt"
 	"io"
 	"os"
+
+	"github.com/davidaburns/ylotdle-tools/internal/utilities"
 )
 
-type CardNameData struct{
+type CardNameData struct {
 	Names []CardName
 }
 
 type CardName struct {
 	Index uint32
-	Name string
+	Name  string
 }
 
 func ReadCardNameBin(path string, indexes []CardIndex) (*CardNameData, error) {
@@ -29,19 +31,18 @@ func ReadCardNameBin(path string, indexes []CardIndex) (*CardNameData, error) {
 			return nil, fmt.Errorf("failed to seek to name offset: %v", err)
 		}
 
-		name, err := readUtf16NullTerminatedString(file, binary.LittleEndian)
+		name, err := utilities.ReadUtf16NullTerminatedString(file, binary.LittleEndian)
 		if err != nil {
 			return nil, fmt.Errorf("failed to read name: %v", err)
 		}
 
 		if name != "" {
 			names = append(names, CardName{
-				Index: idx.NameOffset, 
-				Name: name,
+				Index: idx.NameOffset,
+				Name:  name,
 			})
 		}
 	}
 
 	return &CardNameData{Names: names}, nil
 }
-

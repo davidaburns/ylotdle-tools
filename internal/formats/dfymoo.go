@@ -11,21 +11,21 @@ import (
 )
 
 type DfymooData struct {
-	ImageType string
+	ImageType        string
 	ImageTypeVersion int64
-	Width int64
-	Height int64
-	Items []DfymooItem
+	Width            int64
+	Height           int64
+	Items            []DfymooItem
 }
 
 type DfymooItem struct {
-	Name string
+	Name   string
 	Source *DfymooRect
 	Offset *DfymooRect
 }
 
 type DfymooRect struct {
-	X, Y int64
+	X, Y          int64
 	Width, Height int64
 }
 
@@ -46,12 +46,12 @@ func NewDfymooReader(path string) (*DfymooReader, error) {
 
 func (r *DfymooReader) Parse() (*DfymooData, error) {
 	scanner := bufio.NewScanner(r.file)
-	data := &DfymooData{ Items: make([]DfymooItem, 0), }
+	data := &DfymooData{Items: make([]DfymooItem, 0)}
 	currentItem := DfymooItem{}
 
 	for scanner.Scan() {
 		line := strings.Split(scanner.Text(), " ")
-		
+
 		switch line[0][0] {
 		case 'i':
 			data.ImageType = line[1]
@@ -62,14 +62,14 @@ func (r *DfymooReader) Parse() (*DfymooData, error) {
 
 			data.ImageTypeVersion = v
 		case 'w':
-			w, err := strconv.ParseInt(line[1], 10, 64);
+			w, err := strconv.ParseInt(line[1], 10, 64)
 			if err != nil {
 				return nil, err
 			}
 
 			data.Width = w
 		case 'h':
-			h, err := strconv.ParseInt(line[1], 10, 64);
+			h, err := strconv.ParseInt(line[1], 10, 64)
 			if err != nil {
 				return nil, err
 			}
@@ -94,10 +94,10 @@ func (r *DfymooReader) Parse() (*DfymooData, error) {
 			if !reflect.ValueOf(currentItem).IsZero() {
 				data.Items = append(data.Items, currentItem)
 			}
-			
+
 			currentItem = DfymooItem{}
 		}
-		
+
 	}
 
 	return data, nil

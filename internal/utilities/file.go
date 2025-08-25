@@ -1,4 +1,4 @@
-package bin
+package utilities
 
 import (
 	"bufio"
@@ -8,7 +8,7 @@ import (
 	"unicode/utf16"
 )
 
-func readUtf16NullTerminatedString(file *os.File, order binary.ByteOrder) (string, error) {
+func ReadUtf16NullTerminatedString(file *os.File, order binary.ByteOrder) (string, error) {
 	reader := bufio.NewReader(file)
 	var bytes []uint16
 	for {

@@ -1,6 +1,7 @@
 package bin
 
 import (
+	"bufio"
 	"fmt"
 	"io"
 	"os"
@@ -42,14 +43,17 @@ func ReadCardKanaBin(path string) (*CardKanaData, error) {
 	}
 	defer file3.Close()
 
+	reader1 := bufio.NewReader(file1)
+	reader2 := bufio.NewReader(file2)
+	reader3 := bufio.NewReader(file3)
 	for {
 		raw1 := make([]byte, 2)
 		raw2 := make([]byte, 2)
 		raw3 := make([]byte, 2)
 
-		_, err1 := io.ReadFull(file1, raw1)
-		_, err2 := io.ReadFull(file2, raw2)
-		_, err3 := io.ReadFull(file3, raw3)
+		_, err1 := io.ReadFull(reader1, raw1)
+		_, err2 := io.ReadFull(reader2, raw2)
+		_, err3 := io.ReadFull(reader3, raw3)
 
 		if err1 != nil || err2 != nil || err3 != nil {
 			break

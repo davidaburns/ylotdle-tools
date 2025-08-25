@@ -1,6 +1,7 @@
 package formats
 
 import (
+	"bufio"
 	"encoding/binary"
 	"fmt"
 	"io"
@@ -11,7 +12,7 @@ import (
 )
 
 type BndData struct {
-	Count uint32
+	Count   uint32
 	Strings []string
 }
 
@@ -45,19 +46,20 @@ func ReadBnd(path string) (*BndData, error) {
 	if uint32(len(strings)) != count {
 		return nil, fmt.Errorf("parsed BND strings does not match file expected count")
 	}
-	
+
 	return &BndData{
 		Strings: strings,
 	}, nil
 }
 
-
 func parseStringOffsets(file *os.File, info os.FileInfo) ([]uint32, error) {
 	var offsets []uint32
 	var breakout uint32
+
+	reader := bufio.NewReader(file)
 	for {
 		var offset uint32
-		if err := binary.Read(file, binary.BigEndian, &offset); err != nil {
+		if err := binary.Read(reader, binary.BigEndian, &offset); err != nil {
 			if err == io.EOF {
 				break
 			}
@@ -74,8 +76,8 @@ func parseStringOffsets(file *os.File, info os.FileInfo) ([]uint32, error) {
 		if uint32(currentPos) >= breakout {
 			break
 		}
- 	}
-	
+	}
+
 	offsets = append(offsets, uint32(info.Size()))
 	return offsets, nil
 }

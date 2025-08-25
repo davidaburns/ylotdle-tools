@@ -1,18 +1,19 @@
 package bin
 
 import (
+	"bufio"
 	"encoding/binary"
 	"fmt"
 	"io"
 	"os"
 )
 
-type CardIndexData struct{
+type CardIndexData struct {
 	Indexes []CardIndex
 }
 
 type CardIndex struct {
-	NameOffset uint32
+	NameOffset        uint32
 	DescriptionOffset uint32
 }
 
@@ -23,11 +24,12 @@ func ReadCardIndexBin(path string) (*CardIndexData, error) {
 	}
 	defer file.Close()
 
+	reader := bufio.NewReader(file)
 	indexes := make([]CardIndex, 0)
 	for {
 		var nameOffset uint32
 		var descriptionOffset uint32
-		if err := binary.Read(file, binary.LittleEndian, &nameOffset); err != nil {
+		if err := binary.Read(reader, binary.LittleEndian, &nameOffset); err != nil {
 			if err == io.EOF {
 				break
 			}
@@ -35,7 +37,7 @@ func ReadCardIndexBin(path string) (*CardIndexData, error) {
 			return nil, fmt.Errorf("failed to read card name offset: %v", err)
 		}
 
-		if err := binary.Read(file, binary.LittleEndian, &descriptionOffset); err != nil {
+		if err := binary.Read(reader, binary.LittleEndian, &descriptionOffset); err != nil {
 			if err == io.EOF {
 				break
 			}
@@ -44,7 +46,7 @@ func ReadCardIndexBin(path string) (*CardIndexData, error) {
 		}
 
 		indexes = append(indexes, CardIndex{
-			NameOffset: nameOffset, 
+			NameOffset:        nameOffset,
 			DescriptionOffset: descriptionOffset,
 		})
 	}

@@ -64,7 +64,7 @@ func (r *TOCReader) Parse() (*[]TOCEntry, error) {
 
 			entries = append(entries, entry)
 			offset += entry.Size
-			if offset % 4 > 0 {
+			if offset%4 > 0 {
 				offset += 4 - (offset % 4)
 			}
 		}

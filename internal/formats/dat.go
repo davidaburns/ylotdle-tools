@@ -9,7 +9,7 @@ import (
 
 type DATReader struct {
 	outputPath string
-	file *os.File
+	file       *os.File
 }
 
 func NewDATReader(path string, outputPath string) (*DATReader, error) {
@@ -26,7 +26,7 @@ func NewDATReader(path string, outputPath string) (*DATReader, error) {
 	log.Printf("DAT File: %s: Size=%d", info.Name(), info.Size())
 	return &DATReader{
 		outputPath: fmt.Sprintf("%s/output/", outputPath),
-		file: file,
+		file:       file,
 	}, nil
 }
 
@@ -49,7 +49,7 @@ func (r *DATReader) WriteEntryToFile(name string, bytes []byte) error {
 		return err
 	}
 
-	file, err := os.OpenFile(path, os.O_WRONLY | os.O_CREATE | os.O_EXCL, 0644)
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0644)
 	if err != nil {
 		return err
 	}
