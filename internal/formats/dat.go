@@ -2,7 +2,6 @@ package formats
 
 import (
 	"fmt"
-	"log"
 	"os"
 	"path/filepath"
 )
@@ -18,12 +17,6 @@ func NewDATReader(path string, outputPath string) (*DATReader, error) {
 		return nil, fmt.Errorf("failed to open DAT file: %v", err)
 	}
 
-	info, err := os.Stat(file.Name())
-	if err != nil {
-		return nil, err
-	}
-
-	log.Printf("DAT File: %s: Size=%d", info.Name(), info.Size())
 	return &DATReader{
 		outputPath: fmt.Sprintf("%s/output/", outputPath),
 		file:       file,
