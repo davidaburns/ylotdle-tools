@@ -96,3 +96,11 @@ func (zr *ZibReader) ExtractZibEntryBytes(entry *ZibEntry) ([]byte, error) {
 
 	return bytes, err
 }
+
+func (zr *ZibReader) Close() error {
+	if zr.file != nil {
+		return zr.file.Close()
+	}
+
+	return nil
+}

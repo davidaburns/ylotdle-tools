@@ -1,44 +1,54 @@
 package main
 
 import (
+	"io"
 	"log"
-	"os"
+	"sync"
 
+	"github.com/AllenDang/cimgui-go/backend"
+	"github.com/AllenDang/cimgui-go/backend/glfwbackend"
+	"github.com/AllenDang/cimgui-go/imgui"
+	"github.com/AllenDang/cimgui-go/imguizmo"
 	"github.com/davidaburns/ylotdle-tools/build"
-	"github.com/davidaburns/ylotdle-tools/internal/formats"
 )
 
 const TOC_FILENAME string = "YGO_2020.toc"
 const DAT_FILENAME string = "YGO_2020.dat"
 
+type ConsoleCapture struct {
+	mu sync.RWMutex
+	lines []string
+	writer io.Writer
+	reader *io.PipeReader
+	maxLines int
+}
+
+
+var showDemoWindow bool
+
+func afterCreateContext() {}
+
+func beforeDestroyContext() {}
+
+func loop() {
+	imgui.ClearSizeCallbackPool()
+	imguizmo.BeginFrame()
+	imgui.ShowDemoWindowV(&showDemoWindow)
+}
+
 func main() {
 	build := build.NewBuildInfo()
 	log.Print(build.String())
 
-	path := "dist/output/packs.zib"
-	zibReader, err := formats.NewZibReader(path)
+	be, err := backend.CreateBackend(glfwbackend.NewGLFWBackend())
 	if err != nil {
-		log.Fatalf("Failed to create zib reader: %v", err)
-		os.Exit(1)
+		log.Fatalf("Failed to create editor backend: %v", err)
 	}
 
-	err = zibReader.ReadZibEntries()
-	if err != nil {
-		log.Fatalf("Failed to read zib entries: %v", err)
-		os.Exit(1)
-	}
+	be.SetAfterCreateContextHook(afterCreateContext)
+	be.SetBeforeDestroyContextHook(beforeDestroyContext)
+	be.SetBgColor(imgui.NewVec4(0.45, 0.55, 0.6, 1.0))
+	be.CreateWindow("Hello World", 1200, 900)
+	be.Run(loop)
 
-	for _, entry := range zibReader.Entries {
-		log.Printf("(name=%v, start=%v, size=%v)", entry.Name, entry.Start, entry.Size)
-		bytes, err := zibReader.ExtractZibEntryBytes(&entry)
-		if err != nil {
-			log.Fatalf("Failed to extract zib entry: %v", err)
-			os.Exit(1)
-		}
-
-		if err = zibReader.WriteZibEntryToFile(&entry, bytes); err != nil {
-			log.Fatalf("Failed to write zib entry to file: %v", err)
-			os.Exit(1)
-		}
-	}
 }

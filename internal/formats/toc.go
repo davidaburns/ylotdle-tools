@@ -3,45 +3,29 @@ package formats
 import (
 	"bufio"
 	"fmt"
-	"log"
 	"os"
 	"strconv"
 	"strings"
 )
 
-type TOCEntry struct {
+type TocEntry struct {
 	Offset      uint64
 	Size        uint64
 	FilenameLen uint64
 	Filename    string
 }
 
-type TOCReader struct {
-	file *os.File
-}
-
-func NewTOCReader(path string) (*TOCReader, error) {
+func ReadToc(path string) ([]TocEntry, error) {
 	file, err := os.Open(path)
 	if err != nil {
-		return nil, fmt.Errorf("failed to open TOC file: %v", err)
+		return nil, fmt.Errorf("failed to read toc file: %v", err)
 	}
+	defer file.Close()
 
-	info, err := os.Stat(file.Name())
-	if err != nil {
-		return nil, err
-	}
-
-	log.Printf("TOC File: %s: Size=%d", info.Name(), info.Size())
-	return &TOCReader{
-		file: file,
-	}, nil
-}
-
-func (r *TOCReader) Parse() (*[]TOCEntry, error) {
-	entries := make([]TOCEntry, 0)
+	entries := make([]TocEntry, 0)
 	offset := uint64(0)
 
-	scanner := bufio.NewScanner(r.file)
+	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
 		if line == "" || line == "UT" || strings.HasPrefix(line, "#") {
@@ -50,33 +34,26 @@ func (r *TOCReader) Parse() (*[]TOCEntry, error) {
 
 		parts := strings.Fields(line)
 		if len(parts) >= 3 {
-			entry := TOCEntry{}
+			entry := TocEntry{}
 
 			size, err := strconv.ParseUint(parts[0], 16, 64)
 			if err != nil {
-				return nil, err
+				return nil, fmt.Errorf("failed to read toc entry line: %v", err)
 			}
 
-			fmt.Sscanf(parts[1], "%d", &entry.FilenameLen)
+			fmt.Sscanf(parts[1], "%d", &entry.Filename)
 			entry.Filename = strings.ReplaceAll(strings.Join(parts[2:], " "), "\\", "/")
 			entry.Size = size
 			entry.Offset = offset
 
 			entries = append(entries, entry)
+
 			offset += entry.Size
-			if offset%4 > 0 {
+			if offset % 4 > 0 {
 				offset += 4 - (offset % 4)
 			}
 		}
 	}
 
-	return &entries, scanner.Err()
-}
-
-func (r *TOCReader) Close() error {
-	if r.file != nil {
-		return r.file.Close()
-	}
-
-	return nil
+	return entries, nil
 }

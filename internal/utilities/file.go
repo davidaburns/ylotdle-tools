@@ -56,5 +56,4 @@ func WriteBytesToFile(filename string, bytes []byte) error {
 
 	_, err = file.Write(bytes)
 	return err
-	
 }

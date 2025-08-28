@@ -1,15 +1,11 @@
 export MAKEFLAGS+=--no-print-directory
+export CGO_ENABLED=1
 
 APP_NAME := ylotdle-tools
 APP_IMPORT := github.com/davidaburns/$(APP_NAME)
 BUILD_VERSION := $(shell git describe --tags --abbrev=0)
 BUILD_NUMBER := $(shell git rev-list --count HEAD)
 BUILD_COMMIT := $(shell git rev-parse --short HEAD)
-
-# Colors for terminal output
-GREEN := \033[0;32m
-YELLOW := \033[1;33m
-NC := \033[0m # No Color
 
 .PHONY: help
 help: ## Show this help message
@@ -21,16 +17,18 @@ help: ## Show this help message
 
 .PHONY: build
 build: ## Build Application
-	@echo "$(YELLOW)Building...$(NC)"
+	@echo "Building..."
 	@go build \
+		-v \
+		-tags=glfw \
 		-ldflags="-w -s -X $(APP_IMPORT)/build.name=$(APP_NAME) -X $(APP_IMPORT)/build.version=$(BUILD_VERSION) -X $(APP_IMPORT)/build.buildNumber=$(BUILD_NUMBER) -X $(APP_IMPORT)/build.buildCommit=$(BUILD_COMMIT)" \
-		-o ./dist/$(APP_NAME) ./cmd/$(APP_NAME)
-	@echo "$(GREEN)Build complete!$(NC)"
+		-o ./dist/$(APP_NAME).exe ./cmd/$(APP_NAME)
+	@echo "Build complete
 
 .PHONY: run
 run: ## Run Application
 	@make build && \
-	./dist/$(APP_NAME) --path ./dist/ --out ./dist/
+	./dist/$(APP_NAME).exe --path ./dist/ --out ./dist/
 
 .PHONY: clean
 clean: ## Remove Docker images
